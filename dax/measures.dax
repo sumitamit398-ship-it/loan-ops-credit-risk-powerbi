@@ -1,0 +1,41 @@
+// Paste into Power BI Desktop > DAX query view, run it, then click "Update model with changes".
+// Every MEASURE below is added to the _Measures table in one go.
+DEFINE
+    MEASURE '_Measures'[Total Applications] = COUNTROWS ( Applications )
+    MEASURE '_Measures'[Docs Verified] = CALCULATE ( [Total Applications], NOT ISBLANK ( Applications[docs_complete_date] ) )
+    MEASURE '_Measures'[Approved] = CALCULATE ( [Total Applications], Applications[decision] = "Approved" )
+    MEASURE '_Measures'[Rejected] = CALCULATE ( [Total Applications], Applications[decision] = "Rejected" )
+    MEASURE '_Measures'[Withdrawn] = CALCULATE ( [Total Applications], Applications[decision] = "Withdrawn" )
+    MEASURE '_Measures'[Decisions Made] = [Approved] + [Rejected]
+    MEASURE '_Measures'[Approval Rate %] = DIVIDE ( [Approved], [Decisions Made] )
+    MEASURE '_Measures'[Withdrawal Rate %] = DIVIDE ( [Withdrawn], [Total Applications] )
+    MEASURE '_Measures'[Disbursed Loans] = CALCULATE ( [Total Applications], NOT ISBLANK ( Applications[disbursal_date] ) )
+    MEASURE '_Measures'[Disbursed Amount] = SUM ( Applications[disbursed_amount] )
+    MEASURE '_Measures'[Disbursed Amount (Cr)] = DIVIDE ( [Disbursed Amount], 10000000 )
+    MEASURE '_Measures'[Avg Ticket Size (Lakh)] = DIVIDE ( [Disbursed Amount], [Disbursed Loans] ) / 100000
+    MEASURE '_Measures'[Disbursed Amount PY (Cr)] = CALCULATE ( [Disbursed Amount (Cr)], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+    MEASURE '_Measures'[Disbursed YoY %] = DIVIDE ( [Disbursed Amount (Cr)] - [Disbursed Amount PY (Cr)], [Disbursed Amount PY (Cr)] )
+    MEASURE '_Measures'[Avg TAT (days)] = AVERAGE ( Applications[Total TAT Days] )
+    MEASURE '_Measures'[Avg Docs Days] = AVERAGE ( Applications[Docs Days] )
+    MEASURE '_Measures'[Avg Credit Days] = AVERAGE ( Applications[Credit Days] )
+    MEASURE '_Measures'[Avg Disbursal Days] = AVERAGE ( Applications[Disbursal Days] )
+    MEASURE '_Measures'[Within SLA] = CALCULATE ( [Total Applications], Applications[SLA Status] = "Within SLA" )
+    MEASURE '_Measures'[SLA Compliance %] = DIVIDE ( [Within SLA], [Disbursed Loans] )
+    MEASURE '_Measures'[Outstanding (Cr)] = VAR s = SUM ( Applications[outstanding_principal] ) RETURN IF ( s = 0, BLANK (), DIVIDE ( s, 10000000 ) )
+    MEASURE '_Measures'[NPA Outstanding (Cr)] = DIVIDE ( CALCULATE ( SUM ( Applications[outstanding_principal] ), Applications[dpd] > 90 ), 10000000 )
+    MEASURE '_Measures'[GNPA %] = DIVIDE ( [NPA Outstanding (Cr)], [Outstanding (Cr)] )
+    MEASURE '_Measures'[PAR 30+ %] = DIVIDE ( CALCULATE ( SUM ( Applications[outstanding_principal] ), Applications[dpd] > 30 ), SUM ( Applications[outstanding_principal] ) )
+    MEASURE '_Measures'[NPA Accounts] = CALCULATE ( [Total Applications], Applications[dpd] > 90 )
+    MEASURE '_Measures'[Default Rate %] = DIVIDE ( [NPA Accounts], [Disbursed Loans] )
+    MEASURE '_Measures'[Funnel Count] = SWITCH ( SELECTEDVALUE ( 'Funnel Stage'[Stage] ), "Applications", [Total Applications], "Documents verified", [Docs Verified], "Decision made", [Decisions Made], "Approved", [Approved], "Disbursed", [Disbursed Loans] )
+EVALUATE
+    ROW (
+        "Applications", [Total Applications],
+        "Approval rate", [Approval Rate %],
+        "Disbursed Cr", [Disbursed Amount (Cr)],
+        "Avg TAT", [Avg TAT (days)],
+        "SLA", [SLA Compliance %],
+        "GNPA", [GNPA %],
+        "PAR30", [PAR 30+ %],
+        "Outstanding Cr", [Outstanding (Cr)]
+    )

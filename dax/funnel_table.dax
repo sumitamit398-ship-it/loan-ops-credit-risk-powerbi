@@ -1,0 +1,12 @@
+Funnel Stage =
+DATATABLE (
+    "Stage", STRING,
+    "Stage Order", INTEGER,
+    {
+        { "Applications", 1 },
+        { "Documents verified", 2 },
+        { "Decision made", 3 },
+        { "Approved", 4 },
+        { "Disbursed", 5 }
+    }
+)

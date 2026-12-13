@@ -1,0 +1,11 @@
+Date =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2024, 4, 1 ), DATE ( 2026, 6, 30 ) ),
+    "Year", YEAR ( [Date] ),
+    "Month Start", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
+    "Month", FORMAT ( [Date], "MMM-YY" ),
+    "FY", IF ( MONTH ( [Date] ) >= 4,
+        "FY " & YEAR ( [Date] ) & "-" & RIGHT ( FORMAT ( YEAR ( [Date] ) + 1, "0" ), 2 ),
+        "FY " & ( YEAR ( [Date] ) - 1 ) & "-" & RIGHT ( FORMAT ( YEAR ( [Date] ), "0" ), 2 ) ),
+    "FY Month No", MOD ( MONTH ( [Date] ) + 8, 12 ) + 1
+)
