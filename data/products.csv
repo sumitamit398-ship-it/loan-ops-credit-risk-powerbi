@@ -1,0 +1,6 @@
+product_id,product_name,secured,sla_days
+PL,Personal Loan,Unsecured,3
+HL,Home Loan,Secured,15
+AL,Auto Loan,Secured,5
+BL,Business Loan,Unsecured,12
+EL,Education Loan,Unsecured,10

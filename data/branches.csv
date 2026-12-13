@@ -1,0 +1,13 @@
+branch_id,branch_name,state,region,city_tier
+BR01,Delhi,Delhi,North,Metro
+BR02,Jaipur,Rajasthan,North,Tier 2
+BR03,Lucknow,Uttar Pradesh,North,Tier 2
+BR04,Mumbai,Maharashtra,West,Metro
+BR05,Pune,Maharashtra,West,Tier 2
+BR06,Ahmedabad,Gujarat,West,Tier 2
+BR07,Bengaluru,Karnataka,South,Metro
+BR08,Chennai,Tamil Nadu,South,Metro
+BR09,Hyderabad,Telangana,South,Metro
+BR10,Kolkata,West Bengal,East,Metro
+BR11,Patna,Bihar,East,Tier 2
+BR12,Bhubaneswar,Odisha,East,Tier 2
